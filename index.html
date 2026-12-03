@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Báo Cáo Ca Trực Tiếp - THVL</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0b2447">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --primary: #0b2447;
+      --accent: #19376d;
+      --danger: #d90429;
+      --success: #2b9348;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: 75px; }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0b2447, #19376d);
+      color: white; padding: 18px 16px; text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.85; }
+
+    /* Container */
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border-radius: 12px; padding: 16px;
+      margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    label.title { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #111827; }
+    .req { color: var(--danger); }
+
+    select, input[type="time"], input[type="password"], textarea {
+      width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 15px; background: #fff; outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Radio & Checkbox list */
+    .option-item {
+      display: flex; align-items: center; padding: 10px 12px;
+      border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .option-item:active { background: #eff6ff; }
+    .option-item input { margin-right: 10px; width: 18px; height: 18px; accent-color: var(--primary); }
+    .option-item span { font-size: 14px; }
+
+    .other-input { margin-top: 6px; padding: 8px 10px !important; font-size: 14px !important; }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      font-size: 16px; font-weight: 700; cursor: pointer; text-align: center;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:active { opacity: 0.9; transform: scale(0.99); }
+    .btn-success { background: var(--success); color: white; margin-bottom: 10px; }
+    .btn-outline { background: white; border: 1px solid var(--primary); color: var(--primary); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
+      background: white; display: flex; border-top: 1px solid #e5e7eb;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 100;
+    }
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: none; background: none; color: #6b7280; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span.icon { font-size: 20px; margin-bottom: 2px; }
+
+    /* Admin Dashboard Cards */
+    .log-card {
+      background: white; border-left: 5px solid var(--success);
+      border-radius: 10px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .log-card.alert {
+      border-left-color: var(--danger); background: #fff5f5;
+      animation: pulseBorder 2s infinite;
+    }
+    @keyframes pulseBorder {
+      0% { box-shadow: 0 0 0 0 rgba(217, 4, 41, 0.4); }
+      70% { box-shadow: 0 0 0 8px rgba(217, 4, 41, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 4, 41, 0); }
+    }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .badge-ok { background: #d8f3dc; color: #1b4332; }
+    .badge-err { background: #ffd6d6; color: #9b0000; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Báo Cáo Ca Trực Tiếp</h1>
+    <p>Ekip Sản Xuất Chương Trình - THVL</p>
+  </div>
+
+  <!-- TAB 1: FORM ĐIỂM DANH -->
+  <div id="tab-form" class="container">
+    <form id="reportForm">
+      <!-- Câu 1 -->
+      <div class="card">
+        <label class="title">1. Tên người nộp báo cáo <span class="req">*</span></label>
+        <select id="staffName" required>
+          <option value="">-- Chọn tên nhân sự --</option>
+          <option value="Ảnh">Ảnh</option>
+          <option value="Tú">Tú</option>
+          <option value="Thơ">Thơ</option>
+          <option value="Giao">Giao</option>
+          <option value="Bảo">Bảo</option>
+          <option value="Hậu">Hậu</option>
+        </select>
+      </div>
+
+      <!-- Câu 2 -->
+      <div class="card">
+        <label class="title">2. Thời gian vào ca trực <span class="req">*</span></label>
+        <input type="time" id="shiftTime" required>
+      </div>
+
+      <!-- Câu 3 -->
+      <div class="card">
+        <label class="title">3. Vị trí đảm nhiệm <span class="req">*</span></label>
+        <label class="option-item"><input type="checkbox" name="role" value="Đạo diễn - trưởng ekip"><span>Đạo diễn - trưởng ekip</span></label>
+        <label class="option-item"><input type="checkbox" name="role" value="Kỹ thuật âm thanh - ánh sáng"><span>Kỹ thuật âm thanh - ánh sáng</span></label>
+        <label class="option-item"><input type="checkbox" name="role" value="Kỹ thuật vận hành màn hình LED"><span>Kỹ thuật vận hành màn hình LED</span></label>
+        <label class="option-item"><input type="checkbox" name="role" value="Kỹ thuật vận hành phim trường ảo"><span>Kỹ thuật vận hành phim trường ảo</span></label>
+        <label class="option-item"><input type="checkbox" name="role" value="Kỹ thuật vận hành máy phát file"><span>Kỹ thuật vận hành máy phát file</span></label>
+        <label class="option-item"><input type="checkbox" name="role" value="Quay phim"><span>Quay phim</span></label>
+        <label class="option-item">
+          <input type="checkbox" id="roleOtherCheck" value="Khác">
+          <span style="width: 100%;">Khác: <input type="text" id="roleOtherText" class="other-input" placeholder="Nhập vị trí khác..."></span>
+        </label>
+      </div>
+
+      <!-- Câu 4 -->
+      <div class="card">
+        <label class="title">4. Tình trạng thiết bị đầu ca trực, sau khi khởi động và vận hành thử <span class="req">*</span></label>
+        <label class="option-item">
+          <input type="radio" name="status" value="Ổn định" checked onchange="toggleIssue(false)">
+          <span>Ổn định (bỏ qua câu 5)</span>
+        </label>
+        <label class="option-item">
+          <input type="radio" name="status" value="Không ổn định" onchange="toggleIssue(true)">
+          <span style="color: var(--danger); font-weight: 600;">Không ổn định (cần nêu rõ sự cố)</span>
+        </label>
+      </div>
+
+      <!-- Câu 5 (Ẩn mặc định, chỉ hiện khi chọn Không ổn định) -->
+      <div class="card hidden" id="issueCard" style="border: 1.5px solid var(--danger);">
+        <label class="title" style="color: var(--danger);">5. Nêu rõ tình trạng sự cố thiết bị đầu ca trực, cách xử lý tạm thời, có khắc phục được hay không, có chuyển sang phương án dự phòng nào không... <span class="req">*</span></label>
+        <textarea id="issueDetail" rows="3" placeholder="Mô tả chi tiết sự cố và phương án xử lý..."></textarea>
+      </div>
+
+      <!-- Câu 6 -->
+      <div class="card">
+        <label class="title">6. Ca trực tiếp <span class="req">*</span></label>
+        <label class="option-item"><input type="radio" name="program" value="Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H" required><span>Chào buổi sáng - Nhịp sống thể thao - Người đưa tin 24H</span></label>
+        <label class="option-item"><input type="radio" name="program" value="Bản tin trưa - Người đưa tin 24H"><span>Bản tin trưa - Người đưa tin 24H</span></label>
+        <label class="option-item"><input type="radio" name="program" value="Tin nhanh 24H"><span>Tin nhanh 24H</span></label>
+        <label class="option-item"><input type="radio" name="program" value="Thời sự"><span>Thời sự</span></label>
+        <label class="option-item">
+          <input type="radio" name="program" id="progOtherRadio" value="Khác">
+          <span style="width: 100%;">Khác: <input type="text" id="progOtherText" class="other-input" placeholder="Nhập tên chương trình..." onclick="document.getElementById('progOtherRadio').checked=true"></span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary">GỬI BÁO CÁO CA TRỰC</button>
+    </form>
+  </div>
+
+  <!-- TAB 2: QUẢN LÝ & XUẤT BÁO CÁO -->
+  <div id="tab-admin" class="container hidden">
+    <!-- Màn hình khóa mật khẩu -->
+    <div id="admin-lock" class="card" style="text-align: center; padding: 30px 16px;">
+      <h3 style="margin-top:0;">Khu Vực Quản Lý Ekip</h3>
+      <p style="font-size: 13px; color: #6b7280;">Nhập mã PIN đạo diễn / trưởng ekip (Mặc định: 1234)</p>
+      <input type="password" id="adminPin" placeholder="Nhập mã PIN..." style="text-align: center; font-size: 20px; letter-spacing: 4px; margin-bottom: 12px;">
+      <button class="btn btn-primary" onclick="unlockAdmin()">MỞ BẢNG ĐIỀU KHIỂN</button>
+    </div>
+
+    <!-- Nội dung quản lý sau khi mở khóa -->
+    <div id="admin-content" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong style="font-size: 15px;">Tổng hợp hôm nay (<span id="totalCount">0</span> lượt)</strong>
+          <button onclick="requestNotifPermission()" style="padding:6px 10px; font-size:12px; border-radius:6px; border:1px solid #d1d5db; background:#fff;">🔔 Bật thông báo</button>
+        </div>
+        <button class="btn btn-success" onclick="exportToExcel()">📥 XUẤT FILE EXCEL (.CSV)</button>
+        <button class="btn btn-outline" onclick="syncGoogleSheets()">☁️ ĐẨY DỮ LIỆU SANG GOOGLE SHEETS</button>
+      </div>
+
+      <div id="reportList"></div>
+    </div>
+  </div>
+
+  <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-form" onclick="switchTab('form')">
+      <span class="icon">📝</span>
+      <span>Điểm danh ca</span>
+    </button>
+    <button class="nav-btn" id="nav-admin" onclick="switchTab('admin')">
+      <span class="icon">📊</span>
+      <span>Quản lý & Xuất file</span>
+    </button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
