@@ -3,6 +3,11 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js');
 }
 
+// Lấy mã PIN hiện tại (Mặc định là 1234 nếu chưa đổi)
+function getSavedPin() {
+  return localStorage.getItem('thvl_admin_pin') || '1234';
+}
+
 // Tự động điền giờ hiện tại vào ô Thời gian vào ca
 window.addEventListener('DOMContentLoaded', () => {
   const now = new Date();
@@ -35,16 +40,50 @@ function switchTab(tab) {
   if (tab === 'admin') renderReports();
 }
 
-// Mở khóa trang quản lý (Mã PIN mặc định: 1234)
+// Mở khóa trang quản lý
 function unlockAdmin() {
   const pin = document.getElementById('adminPin').value;
-  if (pin === '1234') {
+  if (pin === getSavedPin()) {
     document.getElementById('admin-lock').classList.add('hidden');
     document.getElementById('admin-content').classList.remove('hidden');
+    document.getElementById('adminPin').value = '';
     renderReports();
   } else {
-    alert('Sai mã PIN! (Mã mặc định là 1234)');
+    alert('Sai mã PIN!');
   }
+}
+
+// Ẩn/hiện khung đổi mã PIN
+function toggleChangePin() {
+  const box = document.getElementById('change-pin-box');
+  box.classList.toggle('hidden');
+  document.getElementById('oldPinInput').value = '';
+  document.getElementById('newPinInput').value = '';
+  document.getElementById('confirmPinInput').value = '';
+}
+
+// Lưu mã PIN mới
+function saveNewPin() {
+  const oldPin = document.getElementById('oldPinInput').value.trim();
+  const newPin = document.getElementById('newPinInput').value.trim();
+  const confirmPin = document.getElementById('confirmPinInput').value.trim();
+
+  if (oldPin !== getSavedPin()) {
+    alert('❌ Mã PIN hiện tại không đúng!');
+    return;
+  }
+  if (newPin.length < 4) {
+    alert('⚠️ Mã PIN mới phải có ít nhất 4 ký tự!');
+    return;
+  }
+  if (newPin !== confirmPin) {
+    alert('❌ Nhập lại mã PIN mới chưa khớp!');
+    return;
+  }
+
+  localStorage.setItem('thvl_admin_pin', newPin);
+  alert('✅ Đã đổi mã PIN quản lý thành công!');
+  toggleChangePin();
 }
 
 // Xin quyền gửi thông báo trên điện thoại
@@ -62,7 +101,6 @@ function requestNotifPermission() {
 
 // Phát thông báo khẩn cấp khi có sự cố
 function triggerEmergencyAlert(report) {
-  // Bắn thông báo hệ thống trên điện thoại
   if ("Notification" in window && Notification.permission === "granted") {
     new Notification("🚨 CẢNH BÁO SỰ CỐ THIẾT BỊ - THVL", {
       body: `${report.name} (${report.roles}) báo KHÔNG ỔN ĐỊNH ở ca ${report.program}: ${report.issue}`,
@@ -78,7 +116,6 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
   const name = document.getElementById('staffName').value;
   const shiftTime = document.getElementById('shiftTime').value;
 
-  // Lấy danh sách vị trí
   let roles = [];
   document.querySelectorAll('input[name="role"]:checked').forEach(cb => roles.push(cb.value));
   if (document.getElementById('roleOtherCheck').checked) {
@@ -112,7 +149,6 @@ document.getElementById('reportForm').addEventListener('submit', function(e) {
     program
   };
 
-  // Lưu vào bộ nhớ (Bước tiếp theo sẽ nối Firebase để đồng bộ mọi máy)
   let reports = JSON.parse(localStorage.getItem('thvl_reports') || '[]');
   reports.unshift(newReport);
   localStorage.setItem('thvl_reports', JSON.stringify(reports));
@@ -142,7 +178,6 @@ function renderReports() {
     return;
   }
 
-  // Đưa các báo cáo "Không ổn định" lên trên cùng
   const sorted = [...reports].sort((a, b) => (b.status === 'Không ổn định') - (a.status === 'Không ổn định'));
 
   container.innerHTML = sorted.map(r => {
@@ -188,9 +223,9 @@ function exportToExcel() {
   link.click();
 }
 
-// Tùy chọn đẩy sang Google Sheets (Dán URL Web App của Google Sheets vào đây nếu cần)
+// Tùy chọn đẩy sang Google Sheets
 function syncGoogleSheets() {
-  const GOOGLE_SCRIPT_URL = ""; // Để trống nếu chưa nối
+  const GOOGLE_SCRIPT_URL = ""; 
   if (!GOOGLE_SCRIPT_URL) {
     alert('Tính năng đẩy online sang Google Sheets đang ở chế độ chờ. Mày có thể dùng nút "XUẤT FILE EXCEL" màu xanh ngay phía trên để tải file về mở bằng Excel/Google Sheets ngay lập tức, hoặc nhắn tao nối thêm link đồng bộ tự động nhé!');
     return;
