@@ -1,0 +1,16 @@
+{
+  "name": "Báo Cáo Ca Trực Tiếp - THVL",
+  "short_name": "Ca Trực THVL",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b2447",
+  "theme_color": "#0b2447",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2991/2991148.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
