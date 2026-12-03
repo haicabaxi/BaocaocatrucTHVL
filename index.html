@@ -67,6 +67,10 @@
     .btn-primary:active { opacity: 0.9; transform: scale(0.99); }
     .btn-success { background: var(--success); color: white; margin-bottom: 10px; }
     .btn-outline { background: white; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-sm {
+      padding: 6px 10px; font-size: 12px; border-radius: 6px;
+      border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-weight: 600;
+    }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -109,7 +113,7 @@
 
   <div class="header">
     <h1>Báo Cáo Ca Trực Tiếp</h1>
-    <p>Ekip Sản Xuất Chương Trình - THVL</p>
+    <p>Ekip Trực tiếp phim trường - THVL</p>
   </div>
 
   <!-- TAB 1: FORM ĐIỂM DANH -->
@@ -163,7 +167,7 @@
         </label>
       </div>
 
-      <!-- Câu 5 (Ẩn mặc định, chỉ hiện khi chọn Không ổn định) -->
+      <!-- Câu 5 -->
       <div class="card hidden" id="issueCard" style="border: 1.5px solid var(--danger);">
         <label class="title" style="color: var(--danger);">5. Nêu rõ tình trạng sự cố thiết bị đầu ca trực, cách xử lý tạm thời, có khắc phục được hay không, có chuyển sang phương án dự phòng nào không... <span class="req">*</span></label>
         <textarea id="issueDetail" rows="3" placeholder="Mô tả chi tiết sự cố và phương án xử lý..."></textarea>
@@ -191,18 +195,34 @@
     <!-- Màn hình khóa mật khẩu -->
     <div id="admin-lock" class="card" style="text-align: center; padding: 30px 16px;">
       <h3 style="margin-top:0;">Khu Vực Quản Lý Ekip</h3>
-      <p style="font-size: 13px; color: #6b7280;">Nhập mã PIN đạo diễn / trưởng ekip (Mặc định: 1234)</p>
-      <input type="password" id="adminPin" placeholder="Nhập mã PIN..." style="text-align: center; font-size: 20px; letter-spacing: 4px; margin-bottom: 12px;">
+      <p style="font-size: 13px; color: #6b7280;">Nhập mã PIN đạo diễn / trưởng ekip</p>
+      <input type="password" id="adminPin" inputmode="numeric" placeholder="Nhập mã PIN..." style="text-align: center; font-size: 20px; letter-spacing: 4px; margin-bottom: 12px;">
       <button class="btn btn-primary" onclick="unlockAdmin()">MỞ BẢNG ĐIỀU KHIỂN</button>
     </div>
 
     <!-- Nội dung quản lý sau khi mở khóa -->
     <div id="admin-content" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <strong style="font-size: 15px;">Tổng hợp hôm nay (<span id="totalCount">0</span> lượt)</strong>
-          <button onclick="requestNotifPermission()" style="padding:6px 10px; font-size:12px; border-radius:6px; border:1px solid #d1d5db; background:#fff;">🔔 Bật thông báo</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap: 6px;">
+          <strong style="font-size: 15px;">Tổng hợp (<span id="totalCount">0</span> lượt)</strong>
+          <div style="display:flex; gap: 6px;">
+            <button class="btn-sm" onclick="toggleChangePin()">🔑 Đổi PIN</button>
+            <button class="btn-sm" onclick="requestNotifPermission()">🔔 Thông báo</button>
+          </div>
         </div>
+
+        <!-- Khung đổi mật khẩu (ẩn mặc định) -->
+        <div id="change-pin-box" class="hidden" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
+          <div style="font-weight:600; font-size:13px; margin-bottom:8px; color:#0b2447;">Đổi mã PIN Quản lý</div>
+          <input type="password" id="oldPinInput" inputmode="numeric" placeholder="Mã PIN hiện tại..." style="margin-bottom:8px; padding:9px; font-size:14px;">
+          <input type="password" id="newPinInput" inputmode="numeric" placeholder="Mã PIN mới (tối thiểu 4 số)..." style="margin-bottom:8px; padding:9px; font-size:14px;">
+          <input type="password" id="confirmPinInput" inputmode="numeric" placeholder="Nhập lại mã PIN mới..." style="margin-bottom:10px; padding:9px; font-size:14px;">
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary" style="padding:10px; font-size:14px;" onclick="saveNewPin()">Lưu PIN mới</button>
+            <button class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="toggleChangePin()">Hủy</button>
+          </div>
+        </div>
+
         <button class="btn btn-success" onclick="exportToExcel()">📥 XUẤT FILE EXCEL (.CSV)</button>
         <button class="btn btn-outline" onclick="syncGoogleSheets()">☁️ ĐẨY DỮ LIỆU SANG GOOGLE SHEETS</button>
       </div>
